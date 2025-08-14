@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembayaran</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      color: white;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Konten utama */
+    #main-content {
+      filter: blur(8px);
+      transition: filter 0.8s ease;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+      padding-top: 60px; /* jarak header */
+    }
+
+    #main-content.active { filter: blur(0); }
+
+    /* Background animasi gradasi */
+    body::before {
+      content: '';
+      position: fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      background: linear-gradient(-45deg, #000000, #4b0082, #8a2be2, #000000);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      z-index: 0;
+    }
+
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+
+    header {
+      width: 100%;
+      text-align: center;
+      padding: 20px 10px;
+      font-size: 28px;
+      font-weight: bold;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(5px);
+      animation: slideDown 1s ease-in-out;
+      position: relative;
+      z-index: 2;
+      box-sizing: border-box;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .container {
+      max-width: 500px;
+      width: 90%;
+      margin: 20px auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #1c1c1c, #2a2a2a);
+      color: #fff;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      transform: translateY(30px);
+      opacity: 0;
+      animation: fadeSlideUp 0.8s forwards;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.2s; }
+    .card:nth-child(2) { animation-delay: 0.4s; }
+    .card:nth-child(3) { animation-delay: 0.6s; }
+
+    @keyframes fadeSlideUp { to { transform: translateY(0); opacity: 1; } }
+
+    .payment-title {
+      font-size: 20px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .payment-number {
+      font-size: 18px;
+      background: rgba(255,255,255,0.1);
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 8px 14px;
+      background: linear-gradient(135deg, #4b0082, #000000);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      flex: 1;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #000000, #4b0082);
+      transform: scale(1.05);
+    }
+
+    img.qris {
+      max-width: 200px;
+      display: block;
+      margin: 10px auto;
+      transition: transform 0.3s;
+    }
+
+    img.qris:hover { transform: scale(1.05); }
+
+    .icon { width: 24px; height: 24px; }
+
+    /* Layar Mulai */
+    #start-screen {
+      position: fixed;
+      top:0; left:0;
+      width: 100%; height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      background: rgba(0,0,0,0.4);
+    }
+
+    #start-btn {
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #4b0082, #000000);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      transition: transform 0.2s ease, background 0.2s ease;
+      min-height: 40px;
+    }
+
+    #start-btn:hover {
+      background: linear-gradient(135deg, #000000, #4b0082);
+      transform: scale(1.05);
+    }
+
+    .fade-out { animation: fadeOut 0.8s forwards; }
+    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+
+    /* Canvas partikel */
+    #particle-canvas {
+      position: fixed;
+      top:0; left:0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div id="start-screen">
+  <button id="start-btn">Mulai</button>
+</div>
+
+<div id="main-content">
+  <header>💳 Pembayaran</header>
+
+  <audio id="bg-music" loop>
+    <source src="https://acute-fuchsia-nvy0qem9au.edgeone.app/SpotiDown.App%20-%20Under%20Your%20Spell%20-%20Snow%20Strippers.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="container">
+    <div class="card">
+      <div class="payment-title">
+        <img class="icon" src="https://seeklogo.com/images/D/dana-logo-278F1D17E4-seeklogo.com.png" alt="Dana">DANA
+      </div>
+      <div class="payment-number" id="dana-number">085710604378</div>
+      <div class="btn-group">
+        <button onclick="copyText('dana-number')">📋 Salin</button>
+        <button onclick="payDana()">💰 Bayar</button>
+        <button onclick="konfirmasi('DANA')">✅ Konfirmasi</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="payment-title">
+        <img class="icon" src="https://seeklogo.com/images/G/gopay-logo-03A32441D0-seeklogo.com.png" alt="GoPay">GoPay
+      </div>
+      <div class="payment-number" id="gopay-number">085693403407</div>
+      <div class="btn-group">
+        <button onclick="copyText('gopay-number')">📋 Salin</button>
+        <button onclick="payGopay()">💰 Bayar</button>
+        <button onclick="konfirmasi('GoPay')">✅ Konfirmasi</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="payment-title">
+        <img class="icon" src="https://upload.wikimedia.org/wikipedia/commons/1/14/QRIS_logo.svg" alt="QRIS">QRIS
+      </div>
+      <img class="qris" src="https://i.ibb.co/VWBhrtQQ/Img2url-bot.jpg" alt="QRIS">
+      <small style="display:block;text-align:center;">Scan untuk membayar atau klik tombol di bawah</small>
+      <div class="btn-group" style="margin-top:10px;">
+        <button onclick="window.open('https://contoh-link-payment.com', '_blank')">🌐 Bayar via Web</button>
+        <button onclick="konfirmasi('QRIS')">✅ Konfirmasi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const nomorWA = "62856934035079";
+
+  function copyText(elementId) {
+    const text = document.getElementById(elementId).innerText;
+    navigator.clipboard.writeText(text).then(() => { alert('✅ Nomor berhasil disalin: ' + text); });
+  }
+
+  function payDana() {
+    let nomor = document.getElementById('dana-number').innerText;
+    window.location.href = `dana://send?phone=${nomor}`;
+  }
+
+  function payGopay() {
+    let nomor = document.getElementById('gopay-number').innerText;
+    window.location.href = `gojek://gopay/transfer?phone_number=${nomor}`;
+  }
+
+  function konfirmasi(metode) {
+    let pesan = `Halo, saya sudah transfer melalui ${metode}. Mohon dicek.`;
+    window.open(`https://wa.me/${nomorWA}?text=${encodeURIComponent(pesan)}`, "_blank");
+  }
+
+  document.getElementById("start-btn").addEventListener("click", function() {
+    let music = document.getElementById("bg-music");
+    music.play();
+    document.getElementById("main-content").classList.add("active");
+    const startScreen = document.getElementById("start-screen");
+    startScreen.classList.add("fade-out");
+    setTimeout(() => { startScreen.style.display = "none"; }, 800);
+  });
+
+  // Partikel warna dinamis
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let particlesArray;
+  let hue = 0;
+
+  function initParticles() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    particlesArray = [];
+    const numberOfParticles = 120;
+    for(let i=0;i<numberOfParticles;i++){
+      particlesArray.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random()*2+1,
+        speedX: (Math.random()-0.5)*1.5,
+        speedY: (Math.random()-0.5)*1.5,
+        color: `hsl(${Math.random()*360}, 100%, 70%)`
+      });
+    }
+  }
+
+  function animateParticles() {
+    ctx.fillStyle = 'rgba(0,0,0,0.1)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    hue += 0.5;
+
+    particlesArray.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fillStyle = `hsl(${(hue + p.size*50)%360}, 100%, 70%)`;
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.shadowBlur = 8;
+      ctx.fill();
+
+      p.x += p.speedX;
+      p.y += p.speedY;
+
+      if(p.x < 0) p.x = canvas.width;
+      if(p.x > canvas.width) p.x = 0;
+      if(p.y < 0) p.y = canvas.height;
+      if(p.y > canvas.height) p.y = 0;
+    });
+    requestAnimationFrame(animateParticles);
+  }
+
+  window.addEventListener('resize', initParticles);
+  initParticles();
+  animateParticles();
+</script>
+</body>
+</html>
